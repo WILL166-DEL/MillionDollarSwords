@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "P": "#minecraft:planks",
+    "G": "minecraft:gold_ingot",
+    "S": "minecraft:iron_sword"
+  },
+  "pattern": [
+    "PPP",
+    "GSG",
+    "PPP"
+  ],
+  "result": {
+    "count": 1,
+    "id": "milliondollarswords:sword_shop"
+  }
+}

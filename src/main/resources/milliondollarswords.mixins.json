@@ -1,0 +1,12 @@
+{
+	"required": true,
+	"package": "net.milliondollarswords.mixin",
+	"compatibilityLevel": "JAVA_25",
+	"mixins": [
+		"FurnaceResultSlotMixin",
+		"PlayerAdvancementsMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	}
+}

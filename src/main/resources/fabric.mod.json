@@ -1,0 +1,22 @@
+{
+	"schemaVersion": 1,
+	"id": "milliondollarswords",
+	"version": "${version}",
+	"name": "MillionDollarSwords",
+	"description": "Earn cash in survival and spend it on increasingly absurd swords, all the way up to The Million Dollar Sword.",
+	"authors": ["Dr Miriam Oladipo"],
+	"license": "MIT",
+	"icon": "assets/milliondollarswords/icon.png",
+	"environment": "*",
+	"entrypoints": {
+		"main": ["net.milliondollarswords.MillionDollarSwords"],
+		"client": ["net.milliondollarswords.client.MillionDollarSwordsClient"]
+	},
+	"mixins": ["milliondollarswords.mixins.json"],
+	"depends": {
+		"fabricloader": ">=0.20.1",
+		"minecraft": "~26.4",
+		"java": ">=25",
+		"fabric-api": "*"
+	}
+}
