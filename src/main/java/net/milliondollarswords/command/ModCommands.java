@@ -4,7 +4,6 @@ import java.util.Collection;
 import java.util.List;
 
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
@@ -13,6 +12,7 @@ import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.EntityArgument;
+import net.minecraft.commands.arguments.IntegerArgument;
 import net.minecraft.commands.arguments.LongArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -117,8 +117,8 @@ public final class ModCommands {
 							Deathmatch.startShopping(context.getSource().getServer(), ModConfig.get().deathmatch.shoppingMinutes);
 							return 1;
 						})
-						.then(Commands.argument("minutes", IntegerArgumentType.integer(1, 600)).executes(context -> {
-							Deathmatch.startShopping(context.getSource().getServer(), IntegerArgumentType.getInteger(context, "minutes"));
+						.then(Commands.argument("minutes", IntegerArgument.integer(1, 600)).executes(context -> {
+							Deathmatch.startShopping(context.getSource().getServer(), IntegerArgument.getInteger(context, "minutes"));
 							return 1;
 						})))
 				.then(Commands.literal("now")
