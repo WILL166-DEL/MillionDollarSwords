@@ -85,7 +85,7 @@ public class SwordShopGameTest implements FabricClientGameTest {
 
 	/** A second, simulated player joins, the two fight, and the real player loses. */
 	private static void playDeathmatch(ClientGameTestContext context, TestSingleplayerContext world) {
-		ServerPlayer player = world.getConnection().getServerPlayer();
+		ServerPlayer player = world.getServer().computeOnServer(server -> world.getConnection().getServerPlayer());
 		world.getServer().runCommand("gamemode survival @a");
 		world.getServer().runCommand("money set 1000000 @a");
 		Vec3 home = world.getServer().computeOnServer(server -> player.position());
