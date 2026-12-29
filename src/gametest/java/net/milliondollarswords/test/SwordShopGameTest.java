@@ -92,6 +92,20 @@ public class SwordShopGameTest implements FabricClientGameTest {
 		double homeBorder = world.getServer().computeOnServer(server -> server.overworld().getWorldBorder().getSize());
 		ServerPlayer rival = world.getServer().computeOnServer(SwordShopGameTest::addRival);
 
+		// The clock must move everyone by itself when shopping time runs out.
+		world.getServer().runCommand("deathmatch start 1");
+		context.waitTicks(600);
+		context.takeScreenshot("deathmatch_shopping_timer");
+		check(Deathmatch.phase() == Deathmatch.Phase.SHOPPING, "Shopping time ended too early");
+		context.waitTicks(640);
+		check(Deathmatch.phase() == Deathmatch.Phase.COUNTDOWN, "The clock ran out but nobody was moved");
+		world.getServer().runOnServer(server -> check(player.level().dimension() == Deathmatch.ARENA, "The clock did not move the player"));
+		world.getServer().runCommand("deathmatch stop");
+		context.waitTicks(40);
+		world.getServer().runOnServer(server -> check(player.level() == server.overworld() && player.position().distanceTo(home) < 3.0,
+				"/deathmatch stop did not send the player home"));
+		System.out.println("[deathmatch test] clock works");
+
 		world.getServer().runCommand("deathmatch now");
 		context.waitTicks(80);
 		world.getConnection().waitForChunksRender();

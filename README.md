@@ -30,7 +30,7 @@ To run it again: **Actions > Build and test mod > Run workflow**. If you use git
 1. Install **JDK 25** (Temurin from adoptium.net works). In a new terminal, `java -version` should say 25.
 2. Unzip this folder somewhere simple, such as `C:\mods\MillionDollarSwords`.
 3. Open a terminal in that folder and run `gradlew.bat build` (Mac/Linux: `./gradlew build`). The first run downloads Minecraft and takes several minutes.
-4. The mod is `build\libs\milliondollarswords-1.0.0.jar`.
+4. The mod is `build\libs\milliondollarswords-1.1.0.jar`.
 
 To test without installing anything: `gradlew.bat runClient`.
 
@@ -56,9 +56,23 @@ To test without installing anything: `gradlew.bat runClient`.
 | `/money` | everyone | shows your balance |
 | `/money add <amount> [players]` | operators | adds money (negative removes it) |
 | `/money set <amount> [players]` | operators | sets the balance |
+| `/deathmatch` | everyone | shows the time left or how many are fighting |
+| `/deathmatch start [minutes]` | operators | starts (or restarts) the shopping clock |
+| `/deathmatch now` | operators | goes straight to the arena, even alone |
+| `/deathmatch stop` | operators | ends it and sends everyone home |
 | `/swordshop open` | operators | opens the shop |
 | `/swordshop give <sword>` | operators | gives a sword for free |
 | `/swordshop reload` | operators | reloads the config |
+
+## Deathmatch
+
+1. **Shopping:** the clock starts by itself in each world and shows at the top of the screen. It runs only while somebody is playing, and it is saved with the world. After 30 minutes it waits until at least 2 players are online.
+2. **Arena:** everyone alive is moved to a separate arena dimension, healed, and given a 10 second countdown. Nobody can be hurt yet, and the shop is closed.
+3. **Fight:** the border shrinks from 100 blocks wide to 6 over 5 minutes. Standing outside it hurts. Sword abilities hit other players here. If the fight drags on for another minute, sudden death slowly damages everyone.
+4. **Out:** a player who would die becomes a spectator and keeps all their items. Leaving the game counts as giving up.
+5. **Winner:** the last player standing gets $100,000. Ten seconds later everyone returns to where they were, in their old game mode.
+
+It then stays off until an operator runs `/deathmatch start`. Every number is under `deathmatch` in the config. Set `autoStart` to false to start it only by command.
 
 ## Swords
 
@@ -77,7 +91,7 @@ To test without installing anything: `gradlew.bat runClient`.
 
 `config/milliondollarswords.json` appears after the first launch. It sets every price, damage value, cooldown and payout, plus the HUD position. Run `/swordshop reload` after editing. Damage, attack speed and reach need a restart, on both the server and the clients.
 
-- `abilitiesAffectPlayers` is off, so abilities ignore other players until you turn it on.
+- `abilitiesAffectPlayers` is off, so abilities ignore other players outside the deathmatch until you turn it on.
 - Silk Touch ores pay only the default amount, and instantly breakable blocks pay nothing. Otherwise players could place and re-mine them for endless money.
 - Creative mode earns nothing unless `earnInCreative` is true.
 
@@ -119,6 +133,10 @@ MillionDollarSwords/
 │       │   │   └── ModCommands.java
 │       │   ├── config/
 │       │   │   └── ModConfig.java
+│       │   ├── deathmatch/
+│       │   │   ├── ArenaBuilder.java
+│       │   │   ├── Deathmatch.java
+│       │   │   └── ReturnPoint.java
 │       │   ├── economy/
 │       │   │   ├── EarningEvents.java
 │       │   │   ├── Economy.java
@@ -207,6 +225,8 @@ MillionDollarSwords/
 │           │   └── icon.png
 │           ├── data/
 │           │   ├── milliondollarswords/
+│           │   │   ├── dimension/
+│           │   │   │   └── arena.json
 │           │   │   ├── loot_table/blocks/
 │           │   │   │   └── sword_shop.json
 │           │   │   └── recipe/
