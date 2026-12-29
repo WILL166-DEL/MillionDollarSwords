@@ -42,7 +42,7 @@ public final class AbilityScheduler {
 		while (iterator.hasNext()) {
 			Task task = iterator.next();
 
-			if (task.owner.isRemoved() || !task.owner.isAlive() || task.owner.level() != task.level) {
+			if (task.owner.isRemoved() || !task.owner.isAlive() || task.owner.isSpectator() || task.owner.level() != task.level) {
 				iterator.remove();
 				continue;
 			}

@@ -15,6 +15,7 @@ import net.minecraft.util.Prediction;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 
 import net.milliondollarswords.config.ModConfig;
+import net.milliondollarswords.deathmatch.Deathmatch;
 import net.milliondollarswords.economy.EarningEvents;
 import net.milliondollarswords.economy.Economy;
 import net.milliondollarswords.economy.Money;
@@ -35,6 +36,10 @@ public final class ShopService {
 			return;
 		}
 
+		if (isClosed(player)) {
+			return;
+		}
+
 		List<OpenShopPayload.Entry> entries = new ArrayList<>();
 
 		for (SwordTier tier : SwordTier.values()) {
@@ -49,6 +54,10 @@ public final class ShopService {
 		SwordTier tier = SwordTier.byId(swordId);
 
 		if (tier == null || !player.isAlive() || player.isSpectator()) {
+			return;
+		}
+
+		if (isClosed(player)) {
 			return;
 		}
 
@@ -76,6 +85,16 @@ public final class ShopService {
 		if (tier == SwordTier.MILLION && ModConfig.get().announceMillionDollarPurchase) {
 			celebrate(player);
 		}
+	}
+
+	/** Shopping time is over once a player has been taken to the arena. */
+	private static boolean isClosed(ServerPlayer player) {
+		if (!Deathmatch.isParticipant(player)) {
+			return false;
+		}
+
+		player.sendOverlayMessage(Component.translatable("deathmatch.milliondollarswords.shop_closed").withStyle(ChatFormatting.RED));
+		return true;
 	}
 
 	public static void sellAll(ServerPlayer player) {

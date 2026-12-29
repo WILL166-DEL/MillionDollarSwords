@@ -27,7 +27,8 @@ public class ModConfig {
 
 	public EconomySettings economy = new EconomySettings();
 	public HudSettings hud = new HudSettings();
-	/** When false, sword abilities never hurt or move other players. Normal melee hits still follow the PvP rules. */
+	public DeathmatchSettings deathmatch = new DeathmatchSettings();
+	/** When false, sword abilities never hurt or move other players outside the deathmatch. Normal melee hits still follow the PvP rules. */
 	public boolean abilitiesAffectPlayers = false;
 	/** When true, sword abilities skip tamed animals. */
 	public boolean protectPets = true;
@@ -58,6 +59,20 @@ public class ModConfig {
 		public boolean enabled = true;
 		public int x = 6;
 		public int y = 6;
+	}
+
+	public static class DeathmatchSettings {
+		/** Start the shopping clock by itself in every world that has not had a deathmatch yet. */
+		public boolean autoStart = true;
+		public int shoppingMinutes = 30;
+		/** The clock waits at zero until this many players are online. */
+		public int minimumPlayers = 2;
+		public int countdownSeconds = 10;
+		/** Border width in blocks at the start and end of the fight. */
+		public int arenaSize = 100;
+		public int finalSize = 6;
+		public int shrinkMinutes = 5;
+		public long winnerPrize = 100_000;
 	}
 
 	public static class SwordSettings {
@@ -124,6 +139,14 @@ public class ModConfig {
 	private void fillAndClamp() {
 		if (this.economy == null) this.economy = new EconomySettings();
 		if (this.hud == null) this.hud = new HudSettings();
+		if (this.deathmatch == null) this.deathmatch = new DeathmatchSettings();
+		this.deathmatch.shoppingMinutes = Math.clamp(this.deathmatch.shoppingMinutes, 1, 600);
+		this.deathmatch.minimumPlayers = Math.clamp(this.deathmatch.minimumPlayers, 1, 100);
+		this.deathmatch.countdownSeconds = Math.clamp(this.deathmatch.countdownSeconds, 3, 60);
+		this.deathmatch.arenaSize = Math.clamp(this.deathmatch.arenaSize, 30, 200);
+		this.deathmatch.finalSize = Math.clamp(this.deathmatch.finalSize, 2, this.deathmatch.arenaSize);
+		this.deathmatch.shrinkMinutes = Math.clamp(this.deathmatch.shrinkMinutes, 1, 60);
+		this.deathmatch.winnerPrize = Math.max(0, this.deathmatch.winnerPrize);
 		if (this.swords == null) this.swords = new LinkedHashMap<>();
 		if (this.economy.blockPayouts == null) this.economy.blockPayouts = defaultBlocks();
 		if (this.economy.mobPayouts == null) this.economy.mobPayouts = defaultMobs();

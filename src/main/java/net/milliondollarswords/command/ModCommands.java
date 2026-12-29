@@ -4,6 +4,7 @@ import java.util.Collection;
 import java.util.List;
 
 import com.mojang.brigadier.CommandDispatcher;
+import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
@@ -20,6 +21,7 @@ import net.minecraft.util.Prediction;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 
 import net.milliondollarswords.config.ModConfig;
+import net.milliondollarswords.deathmatch.Deathmatch;
 import net.milliondollarswords.economy.Economy;
 import net.milliondollarswords.economy.Money;
 import net.milliondollarswords.item.ModItems;
@@ -28,8 +30,8 @@ import net.milliondollarswords.item.SwordTier;
 import net.milliondollarswords.shop.ShopService;
 
 /**
- * Everyone: /shop, /sell, /sell all, /money.
- * Operators (or singleplayer with cheats): /money add|set, /swordshop open|give|reload.
+ * Everyone: /shop, /sell, /sell all, /money, /deathmatch.
+ * Operators (or singleplayer with cheats): /money add|set, /swordshop open|give|reload, /deathmatch start|now|stop.
  */
 public final class ModCommands {
 	private ModCommands() {
@@ -40,6 +42,7 @@ public final class ModCommands {
 			registerPlayerCommands(dispatcher);
 			registerMoney(dispatcher);
 			registerSwordShop(dispatcher);
+			registerDeathmatch(dispatcher);
 		});
 	}
 
@@ -100,6 +103,41 @@ public final class ModCommands {
 					context.getSource().sendSuccess(() -> Component.translatable("command.milliondollarswords.reloaded"), true);
 					return 1;
 				})));
+	}
+
+	private static void registerDeathmatch(CommandDispatcher<CommandSourceStack> dispatcher) {
+		dispatcher.register(Commands.literal("deathmatch")
+				.executes(context -> {
+					context.getSource().sendSuccess(Deathmatch::status, false);
+					return 1;
+				})
+				.then(Commands.literal("start")
+						.requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
+						.executes(context -> {
+							Deathmatch.startShopping(context.getSource().getServer(), ModConfig.get().deathmatch.shoppingMinutes);
+							return 1;
+						})
+						.then(Commands.argument("minutes", IntegerArgumentType.integer(1, 600)).executes(context -> {
+							Deathmatch.startShopping(context.getSource().getServer(), IntegerArgumentType.getInteger(context, "minutes"));
+							return 1;
+						})))
+				.then(Commands.literal("now")
+						.requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
+						.executes(context -> {
+							if (!Deathmatch.startNow(context.getSource().getServer())) {
+								context.getSource().sendFailure(Component.translatable("deathmatch.milliondollarswords.no_arena"));
+								return 0;
+							}
+
+							return 1;
+						}))
+				.then(Commands.literal("stop")
+						.requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
+						.executes(context -> {
+							Deathmatch.stop(context.getSource().getServer());
+							context.getSource().sendSuccess(() -> Component.translatable("deathmatch.milliondollarswords.stopped"), true);
+							return 1;
+						})));
 	}
 
 	private static Collection<ServerPlayer> self(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {

@@ -10,6 +10,7 @@ import net.fabricmc.api.ModInitializer;
 import net.milliondollarswords.block.ModBlocks;
 import net.milliondollarswords.command.ModCommands;
 import net.milliondollarswords.config.ModConfig;
+import net.milliondollarswords.deathmatch.Deathmatch;
 import net.milliondollarswords.economy.Economy;
 import net.milliondollarswords.economy.EarningEvents;
 import net.milliondollarswords.item.AbilityScheduler;
@@ -34,6 +35,7 @@ public class MillionDollarSwords implements ModInitializer {
 		ModNetworking.initialize();
 		EarningEvents.initialize();
 		AbilityScheduler.initialize();
+		Deathmatch.initialize();
 		ModCommands.initialize();
 		LOGGER.info("Sword Shop is open for business");
 	}

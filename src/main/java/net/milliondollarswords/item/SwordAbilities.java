@@ -24,6 +24,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 import net.milliondollarswords.config.ModConfig;
+import net.milliondollarswords.deathmatch.Deathmatch;
 
 /** Server-side ability code. Nothing here ever breaks blocks or starts fires. */
 public final class SwordAbilities {
@@ -42,6 +43,11 @@ public final class SwordAbilities {
 
 	/** @return false when the ability could not be used, so no cooldown is charged */
 	public static boolean activate(SwordTier tier, ServerLevel level, ServerPlayer player) {
+		if (Deathmatch.isHoldingFire(player)) {
+			player.sendOverlayMessage(Component.translatable("deathmatch.milliondollarswords.hold_fire"));
+			return false;
+		}
+
 		float damage = (float) ModConfig.sword(tier).abilityDamage;
 
 		return switch (tier) {
@@ -102,7 +108,9 @@ public final class SwordAbilities {
 		for (double distance = 0.5; distance <= 12.0; distance += 0.5) {
 			Vec3 offset = look.scale(distance);
 
-			if (!level.noCollision(player, player.getBoundingBox().move(offset))) {
+			AABB box = player.getBoundingBox().move(offset);
+
+			if (!level.noCollision(player, box) || !level.getWorldBorder().isWithinBounds(box)) {
 				break;
 			}
 
@@ -420,8 +428,8 @@ public final class SwordAbilities {
 			return false;
 		}
 
-		if (entity instanceof Player) {
-			return ModConfig.get().abilitiesAffectPlayers;
+		if (entity instanceof Player player) {
+			return ModConfig.get().abilitiesAffectPlayers || Deathmatch.areFighting(owner, player);
 		}
 
 		return !(ModConfig.get().protectPets && entity instanceof TamableAnimal pet && pet.isTame());
