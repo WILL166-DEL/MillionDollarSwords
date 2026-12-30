@@ -1,78 +1,118 @@
 # MillionDollarSwords
 
-Fabric mod for Minecraft Java 26.4.x. Earn cash in survival, press **B**, buy absurd swords.
+A Fabric mod for Minecraft Java. Earn cash in survival, press **B** to open the Sword Shop, buy swords from $10 to $1,000,000, then fight a last-player-standing deathmatch inside a shrinking border.
 
-| Needs | Version |
+## What you need
+
+| | Version | Required? |
+|---|---|---|
+| Minecraft: Java Edition | 26.4.1 | Yes. 26.4 should also load. Older versions will not work |
+| Fabric Loader | 0.20.1 or newer | Yes. This is what loads mods. Forge and NeoForge will not work |
+| **Fabric API** | 0.170.1+26.4.1 | **Yes. This is the only other mod you need** |
+| Java | 25 or newer | Yes. Most launchers install it for you |
+
+No texture pack, library or gun/animation mod is needed. Swords, models and the arena are all inside this one jar.
+
+**Playing with friends:** the host or server and **every player** need both the MillionDollarSwords jar and the Fabric API jar, in the same versions.
+
+## Install
+
+1. Get the mod: open this repository's **Actions** tab, click the newest run with a green tick, and download **MillionDollarSwords-jar** under **Artifacts** (you must be signed in to GitHub). Unzip it to get `milliondollarswords-1.1.0.jar`.
+2. Get Fabric API for 26.4.1 from [Modrinth](https://modrinth.com/mod/fabric-api).
+3. In your launcher, install **Fabric** for Minecraft 26.4.1.
+4. Put both jars in the `mods` folder of your Minecraft folder. On Windows that is normally `%appdata%\.minecraft\mods`; some launchers use their own folder. Delete any older MillionDollarSwords jar.
+5. Start the Fabric version of 26.4.1.
+
+## Quick test (2 minutes)
+
+Create a new **Survival** world with **Allow Commands** set to **On**. Press **T** to type commands.
+
+1. Look at the top left. You should see a money counter, and at the top of the screen a bar counting down to the deathmatch.
+2. Type `/money set 1000000`. The counter changes to `$1,000,000`.
+3. Press **B**. The Sword Shop opens with eight swords.
+4. Click **Buy** on the last one. The counter drops to `$0`, and you get an announcement, fireworks and the sword.
+5. Type `/summon minecraft:husk ~ ~ ~8`, aim at it and **right-click**. A beam destroys it and you earn money.
+
+If all five work, the mod is installed correctly.
+
+## Full test checklist
+
+### Money
+
+| Do this | You should see |
 |---|---|
-| Minecraft | 26.4.1 (26.4 should also load) |
-| Fabric Loader | 0.20.1 or newer |
-| Fabric API | 0.170.1+26.4.1 |
-| Java, to build | JDK 25 |
+| Break a log | about `+$2` |
+| Kill a cow | `+$5` |
+| Kill a husk or zombie | `+$15` |
+| `/give @s minecraft:diamond 2`, hold them, `/sell` | `+$1,000` |
+| Take smelted iron out of a furnace | `+$10` for each ingot |
+| Complete an advancement | `+$250` or more, so other amounts can look bigger while you unlock these |
+| `/gamemode creative`, break a block | nothing: creative earns no money |
+| Leave the world and come back | the same balance |
 
-## Build and run it on GitHub
+### Shop
 
-Nothing to install: GitHub's computers do the work.
+| Do this | You should see |
+|---|---|
+| `/money set 0`, press **B** | red prices, and Buy buttons that cannot be clicked |
+| `/money set 100`, press **B** | only the $10 and $100 swords can be bought |
+| Click **Sell all loot** | sells every sellable item you carry |
+| Craft a Sword Shop block, place it and right-click it | the same shop |
 
-1. On github.com, click **+ > New repository**. Name it `MillionDollarSwords`, leave the README, .gitignore and licence options off, and create it.
-2. On the next page, click **uploading an existing file**.
-3. Open this unzipped folder, select **everything inside it** (not the folder itself), and drag it onto the page. Check that `.github` is in the list, then click **Commit changes**.
-4. Open the **Actions** tab. "Build and test mod" starts by itself. The first run can take a while.
-5. Click the run. Under **Artifacts** at the bottom you will find:
-   - `MillionDollarSwords-jar`: a zip with the mod jar inside
-   - `Minecraft-screenshots-and-logs`: pictures of the shop and every sword in the real game
+Recipe: planks across the top and bottom rows; gold ingot, iron sword, gold ingot across the middle.
 
-There are two separate jobs. **Build the mod jar** compiles the mod. **Run Minecraft and test the shop** starts the game, buys swords and uses every ability. A failed test does not stop you getting the jar.
+### Swords
 
-To run it again: **Actions > Build and test mod > Run workflow**. If you use git, pushing a tag such as `v1.0.0` also makes a release with the jar attached.
+Type the command, then right-click. Summon something to hit with `/summon minecraft:husk ~ ~ ~5`.
 
-## Build it on your own PC (Windows)
+| Command | Right-click should |
+|---|---|
+| `/swordshop give twig_sword` | hop you into the air. Hitting a mob sends it flying |
+| `/swordshop give speedy_blade` | give you a speed boost. Kills pay double |
+| `/swordshop give tnt_sword` | explode where you aim, without breaking blocks |
+| `/swordshop give storm_blade` | strike up to 6 nearby mobs with lightning (needs a mob nearby) |
+| `/swordshop give void_katana` | teleport you forward, cutting mobs on the way |
+| `/swordshop give black_hole_sword` | pull mobs in, then drop a meteor |
+| `/swordshop give godslayer` | slam the ground and throw everything nearby |
+| `/swordshop give million_dollar_sword` | fire a beam. **Sneak + right-click** starts a lightning storm |
 
-1. Install **JDK 25** (Temurin from adoptium.net works). In a new terminal, `java -version` should say 25.
-2. Unzip this folder somewhere simple, such as `C:\mods\MillionDollarSwords`.
-3. Open a terminal in that folder and run `gradlew.bat build` (Mac/Linux: `./gradlew build`). The first run downloads Minecraft and takes several minutes.
-4. The mod is `build\libs\milliondollarswords-1.1.0.jar`.
+After each use, the sword's icon shows a cooldown. Press **F5** to see the 3D model in your hand.
 
-To test without installing anything: `gradlew.bat runClient`.
+### Deathmatch
 
-## Install it
+**Alone:**
 
-1. Run the Fabric installer from fabricmc.net for Minecraft 26.4.1.
-2. Put the mod jar **and** the Fabric API jar in `%appdata%\.minecraft\mods`.
-3. Start the Fabric profile. For multiplayer, the server and every player need both jars.
+1. Type `/deathmatch now`. You are moved to the arena for a 10 second countdown.
+2. When it says FIGHT, the bar shows the arena getting narrower. Walk to the edge to see the border moving in.
+3. Press **B**. The shop should stay closed.
+4. Type `/deathmatch stop`. You go back to where you were, in your old game mode.
 
-## Buy The $1,000,000 Sword right away
+**With at least one friend:**
 
-1. Create a world with **Allow Commands** on.
-2. Run `/money set 1000000`. The counter at the top left should show $1,000,000.
-3. Press **B** and click **Buy** on the last card.
-4. Right-click for the money beam. Sneak and right-click for the lightning storm.
+1. Type `/deathmatch start 1` for a one minute clock instead of 30.
+2. When it runs out, everybody should be moved to the arena.
+3. Fight. A player who is knocked out becomes a spectator and keeps their swords.
+4. The last one standing gets `$100,000`. Ten seconds later everyone goes home.
 
 ## Commands
 
-| Command | Who | Does |
+"Cheats" means Allow Commands is on in your own world, or you are an operator on a server.
+
+| Command | Needs cheats? | What it does |
 |---|---|---|
-| `/shop` | everyone | opens the shop (or press B, or right-click a Sword Shop block) |
-| `/sell`, `/sell all` | everyone | sells the held stack, or all sellable items |
-| `/money` | everyone | shows your balance |
-| `/money add <amount> [players]` | operators | adds money (negative removes it) |
-| `/money set <amount> [players]` | operators | sets the balance |
-| `/deathmatch` | everyone | shows the time left or how many are fighting |
-| `/deathmatch start [minutes]` | operators | starts (or restarts) the shopping clock |
-| `/deathmatch now` | operators | goes straight to the arena, even alone |
-| `/deathmatch stop` | operators | ends it and sends everyone home |
-| `/swordshop open` | operators | opens the shop |
-| `/swordshop give <sword>` | operators | gives a sword for free |
-| `/swordshop reload` | operators | reloads the config |
-
-## Deathmatch
-
-1. **Shopping:** the clock starts by itself in each world and shows at the top of the screen. It runs only while somebody is playing, and it is saved with the world. After 30 minutes it waits until at least 2 players are online.
-2. **Arena:** everyone alive is moved to a separate arena dimension, healed, and given a 10 second countdown. Nobody can be hurt yet, and the shop is closed.
-3. **Fight:** the border shrinks from 100 blocks wide to 6 over 5 minutes. Standing outside it hurts. Sword abilities hit other players here. If the fight drags on for another minute, sudden death slowly damages everyone.
-4. **Out:** a player who would die becomes a spectator and keeps all their items. Leaving the game counts as giving up.
-5. **Winner:** the last player standing gets $100,000. Ten seconds later everyone returns to where they were, in their old game mode.
-
-It then stays off until an operator runs `/deathmatch start`. Every number is under `deathmatch` in the config. Set `autoStart` to false to start it only by command.
+| `/shop` | No | opens the shop, same as pressing B |
+| `/sell` | No | sells the items in your hand |
+| `/sell all` | No | sells every sellable item you carry |
+| `/money` | No | shows your balance |
+| `/money set <amount> [player]` | Yes | sets a balance |
+| `/money add <amount> [player]` | Yes | adds money; a negative amount takes it away |
+| `/swordshop open` | Yes | opens the shop |
+| `/swordshop give <sword>` | Yes | gives you a sword for free |
+| `/swordshop reload` | Yes | reloads the config file |
+| `/deathmatch` | No | shows the time left, or how many are still fighting |
+| `/deathmatch start [minutes]` | Yes | starts or restarts the clock. 30 minutes if you give no number |
+| `/deathmatch now` | Yes | goes straight to the arena, even alone |
+| `/deathmatch stop` | Yes | ends it and sends everyone home |
 
 ## Swords
 
@@ -87,6 +127,16 @@ It then stays off until an operator runs `/deathmatch start`. Every number is un
 | $500,000 | Godslayer Greatsword | wide sweep; no Wither or Slowness while held | ground slam |
 | $1,000,000 | The $1,000,000 Sword | wide sweep and lightning; same immunity | money beam; sneak for a lightning storm |
 
+## How the deathmatch works
+
+1. **Shopping:** the clock starts by itself in each world and shows at the top of the screen. It runs only while somebody is playing, and it is saved with the world. After 30 minutes it waits until at least 2 players are online.
+2. **Arena:** everyone alive is moved to a separate arena dimension, healed, and given a 10 second countdown. Nobody can be hurt yet, and the shop is closed.
+3. **Fight:** the border shrinks from 100 blocks wide to 6 over 5 minutes. Standing outside it hurts. Sword abilities hit other players here. If the fight drags on for another minute, sudden death slowly damages everyone.
+4. **Out:** a player who would die becomes a spectator and keeps all their items. Leaving the game counts as giving up.
+5. **Winner:** the last player standing gets $100,000. Ten seconds later everyone returns to where they were, in their old game mode.
+
+It then stays off until an operator runs `/deathmatch start`. Every number is under `deathmatch` in the config. Set `autoStart` to false to start it only by command.
+
 ## Config
 
 `config/milliondollarswords.json` appears after the first launch. It sets every price, damage value, cooldown and payout, plus the HUD position. Run `/swordshop reload` after editing. Damage, attack speed and reach need a restart, on both the server and the clients.
@@ -95,158 +145,20 @@ It then stays off until an operator runs `/deathmatch start`. Every number is un
 - Silk Touch ores pay only the default amount, and instantly breakable blocks pay nothing. Otherwise players could place and re-mine them for endless money.
 - Creative mode earns nothing unless `earnInCreative` is true.
 
-## 3D models
+## If something goes wrong
 
-Swords are 3D in your hand, on the ground and in item frames. Inventory slots and the shop use the flat icons, as vanilla spears do.
-The models are `models/item/*_in_hand.json`. Open them in Blockbench to edit by hand, or change `tools/make_models.py` and run `python tools/make_models.py`.
-Glowing parts use `light_emission`, so they stay bright at night.
+| Problem | Try this |
+|---|---|
+| Minecraft says a mod is missing or will not start | Fabric API is missing or for another version. Use the 26.4.1 one |
+| Nothing from the mod appears | Check that you started the **Fabric** version of 26.4.1 and that both jars are in the right `mods` folder |
+| "Unknown or incomplete command" | That command needs cheats. Turn on Allow Commands, or ask an operator |
+| **B** does nothing | Look for **Open Sword Shop** in Options > Controls > Key Binds and check for a clash. `/shop` always works |
+| Friends cannot join | Their jars must match the host's exactly |
+| The game crashes | Look in the `crash-reports` folder and open an issue here with the newest file |
+| The deathmatch clock is in the way | `/deathmatch stop`, or set `autoStart` to false in the config |
 
-## Textures
+## Tested so far
 
-Edit `tools/make_textures.py` and run `python tools/make_textures.py` to redraw everything, or replace the PNGs in `textures/item` with your own.
+Every change is built on GitHub and played through automatically in Minecraft 26.4.1. That covers the shop, a purchase, a refused purchase, every right-click ability, and a full deathmatch with one real and one simulated player. Sound, on-screen looks and matches with several real people still need testing by hand.
 
-## Folder structure
-
-```
-MillionDollarSwords/
-├── .github/workflows/
-│   └── build.yml
-├── gradle/wrapper/
-│   ├── gradle-wrapper.jar
-│   └── gradle-wrapper.properties
-├── src/
-│   ├── client/java/net/milliondollarswords/client/
-│   │   ├── MillionDollarSwordsClient.java
-│   │   ├── MoneyHud.java
-│   │   └── SwordShopScreen.java
-│   ├── gametest/
-│   │   ├── java/net/milliondollarswords/test/
-│   │   │   └── SwordShopGameTest.java
-│   │   └── resources/
-│   │       └── fabric.mod.json
-│   └── main/
-│       ├── java/net/milliondollarswords/
-│       │   ├── block/
-│       │   │   ├── ModBlocks.java
-│       │   │   └── SwordShopBlock.java
-│       │   ├── command/
-│       │   │   └── ModCommands.java
-│       │   ├── config/
-│       │   │   └── ModConfig.java
-│       │   ├── deathmatch/
-│       │   │   ├── ArenaBuilder.java
-│       │   │   ├── Deathmatch.java
-│       │   │   └── ReturnPoint.java
-│       │   ├── economy/
-│       │   │   ├── EarningEvents.java
-│       │   │   ├── Economy.java
-│       │   │   └── Money.java
-│       │   ├── item/
-│       │   │   ├── AbilityScheduler.java
-│       │   │   ├── Fx.java
-│       │   │   ├── ModItems.java
-│       │   │   ├── MoneySwordItem.java
-│       │   │   ├── SwordAbilities.java
-│       │   │   └── SwordTier.java
-│       │   ├── mixin/
-│       │   │   ├── FurnaceResultSlotMixin.java
-│       │   │   └── PlayerAdvancementsMixin.java
-│       │   ├── network/
-│       │   │   ├── BuySwordPayload.java
-│       │   │   ├── ModNetworking.java
-│       │   │   ├── OpenShopPayload.java
-│       │   │   └── ShopActionPayload.java
-│       │   ├── shop/
-│       │   │   └── ShopService.java
-│       │   └── MillionDollarSwords.java
-│       └── resources/
-│           ├── assets/milliondollarswords/
-│           │   ├── blockstates/
-│           │   │   └── sword_shop.json
-│           │   ├── items/
-│           │   │   ├── black_hole_sword.json
-│           │   │   ├── godslayer.json
-│           │   │   ├── million_dollar_sword.json
-│           │   │   ├── speedy_blade.json
-│           │   │   ├── storm_blade.json
-│           │   │   ├── sword_shop.json
-│           │   │   ├── tnt_sword.json
-│           │   │   ├── twig_sword.json
-│           │   │   └── void_katana.json
-│           │   ├── lang/
-│           │   │   └── en_us.json
-│           │   ├── models/
-│           │   │   ├── block/
-│           │   │   │   └── sword_shop.json
-│           │   │   └── item/
-│           │   │       ├── black_hole_sword.json
-│           │   │       ├── black_hole_sword_in_hand.json
-│           │   │       ├── godslayer.json
-│           │   │       ├── godslayer_in_hand.json
-│           │   │       ├── million_dollar_sword.json
-│           │   │       ├── million_dollar_sword_in_hand.json
-│           │   │       ├── speedy_blade.json
-│           │   │       ├── speedy_blade_in_hand.json
-│           │   │       ├── storm_blade.json
-│           │   │       ├── storm_blade_in_hand.json
-│           │   │       ├── tnt_sword.json
-│           │   │       ├── tnt_sword_in_hand.json
-│           │   │       ├── twig_sword.json
-│           │   │       ├── twig_sword_in_hand.json
-│           │   │       ├── void_katana.json
-│           │   │       └── void_katana_in_hand.json
-│           │   ├── textures/
-│           │   │   ├── block/
-│           │   │   │   ├── sword_shop_bottom.png
-│           │   │   │   ├── sword_shop_side.png
-│           │   │   │   └── sword_shop_top.png
-│           │   │   ├── gui/sprites/tooltip/
-│           │   │   │   ├── million_background.png
-│           │   │   │   ├── million_background.png.mcmeta
-│           │   │   │   ├── million_frame.png
-│           │   │   │   └── million_frame.png.mcmeta
-│           │   │   └── item/
-│           │   │       ├── black_hole_sword.png
-│           │   │       ├── black_hole_sword_3d.png
-│           │   │       ├── godslayer.png
-│           │   │       ├── godslayer_3d.png
-│           │   │       ├── million_dollar_sword.png
-│           │   │       ├── million_dollar_sword_3d.png
-│           │   │       ├── speedy_blade.png
-│           │   │       ├── speedy_blade_3d.png
-│           │   │       ├── storm_blade.png
-│           │   │       ├── storm_blade_3d.png
-│           │   │       ├── tnt_sword.png
-│           │   │       ├── tnt_sword_3d.png
-│           │   │       ├── twig_sword.png
-│           │   │       ├── twig_sword_3d.png
-│           │   │       ├── void_katana.png
-│           │   │       └── void_katana_3d.png
-│           │   └── icon.png
-│           ├── data/
-│           │   ├── milliondollarswords/
-│           │   │   ├── dimension/
-│           │   │   │   └── arena.json
-│           │   │   ├── loot_table/blocks/
-│           │   │   │   └── sword_shop.json
-│           │   │   └── recipe/
-│           │   │       └── sword_shop.json
-│           │   └── minecraft/tags/
-│           │       ├── block/mineable/
-│           │       │   └── axe.json
-│           │       └── item/
-│           │           └── swords.json
-│           ├── fabric.mod.json
-│           └── milliondollarswords.mixins.json
-├── tools/
-│   ├── make_models.py
-│   └── make_textures.py
-├── .gitattributes
-├── .gitignore
-├── LICENSE
-├── build.gradle
-├── gradle.properties
-├── gradlew
-├── gradlew.bat
-└── settings.gradle
-```
+To build the mod yourself or change the code, see [BUILDING.md](BUILDING.md).
