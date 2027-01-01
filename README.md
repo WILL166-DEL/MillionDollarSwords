@@ -1,6 +1,6 @@
 # MillionDollarSwords
 
-A Fabric mod for Minecraft Java. Earn cash in survival, press **B** to open the Sword Shop, buy swords from $10 to $1,000,000, then fight a last-player-standing deathmatch inside a shrinking border.
+A Fabric mod for Minecraft Java. Earn cash in survival, step on your teleporter pad to visit the floating Sword Hall, buy one of 15 swords from $10 to $1,000,000, then fight a last-player-standing deathmatch in a colosseum with a shrinking border.
 
 ## What you need
 
@@ -11,13 +11,13 @@ A Fabric mod for Minecraft Java. Earn cash in survival, press **B** to open the 
 | **Fabric API** | 0.170.1+26.4.1 | **Yes. This is the only other mod you need** |
 | Java | 25 or newer | Yes. Most launchers install it for you |
 
-No texture pack, library or gun/animation mod is needed. Swords, models and the arena are all inside this one jar.
+No texture pack, library or gun/animation mod is needed. Swords, models, the Sword Hall and the colosseum are all inside this one jar.
 
 **Playing with friends:** the host or server and **every player** need both the MillionDollarSwords jar and the Fabric API jar, in the same versions.
 
 ## Install
 
-1. Get the mod: open this repository's **Actions** tab, click the newest run with a green tick, and download **MillionDollarSwords-jar** under **Artifacts** (you must be signed in to GitHub). Unzip it to get `milliondollarswords-1.1.0.jar`.
+1. Get the mod: open this repository's **Actions** tab, click the newest run with a green tick, and download **MillionDollarSwords-jar** under **Artifacts** (you must be signed in to GitHub). Unzip it to get `milliondollarswords-2.0.0.jar`.
 2. Get Fabric API for 26.4.1 from [Modrinth](https://modrinth.com/mod/fabric-api).
 3. In your launcher, install **Fabric** for Minecraft 26.4.1.
 4. Put both jars in the `mods` folder of your Minecraft folder. On Windows that is normally `%appdata%\.minecraft\mods`; some launchers use their own folder. Delete any older MillionDollarSwords jar.
@@ -29,8 +29,8 @@ Create a new **Survival** world with **Allow Commands** set to **On**. Press **T
 
 1. Look at the top left. You should see a money counter, and at the top of the screen a bar counting down to the deathmatch.
 2. Type `/money set 1000000`. The counter changes to `$1,000,000`.
-3. Press **B**. The Sword Shop opens with eight swords.
-4. Click **Buy** on the last one. The counter drops to `$0`, and you get an announcement, fireworks and the sword.
+3. Stand on the **teleporter pad** in the purple arches near where you started. After a second and a half you are in the **Sword Hall**. (No pad nearby? Place the one in your inventory, or type `/shop`.)
+4. Walk to the big sword in the middle and **right-click it twice**: once for the price, once to buy. The counter drops to `$0`, and you get an announcement, fireworks and the sword. Stand on the pad in the hall to go home.
 5. Type `/summon minecraft:husk ~ ~ ~8`, aim at it and **right-click**. A beam destroys it and you earn money.
 
 If all five work, the mod is installed correctly.
@@ -50,16 +50,21 @@ If all five work, the mod is installed correctly.
 | `/gamemode creative`, break a block | nothing: creative earns no money |
 | Leave the world and come back | the same balance |
 
-### Shop
+### Sword Hall
 
 | Do this | You should see |
 |---|---|
-| `/money set 0`, press **B** | red prices, and Buy buttons that cannot be clicked |
-| `/money set 100`, press **B** | only the $10 and $100 swords can be bought |
-| Click **Sell all loot** | sells every sellable item you carry |
-| Craft a Sword Shop block, place it and right-click it | the same shop |
+| Join a world for the first time | a Teleporter Pad in your inventory. In a brand new world there is also a pad with purple arches near spawn |
+| Place a pad and stand on it | particles, then the Sword Hall |
+| Look around | 15 swords spinning on stands, each with its name and price |
+| Right-click a sword once | its name, ability and price. Nothing is bought |
+| Right-click it again | the sword is bought, or you are told how much more you need |
+| Hold right-click on a sword | nothing is bought by accident |
+| Right-click a **Sell Counter** (by the entrance) | sells every sellable item you carry |
+| Try to break something | nothing breaks, and nobody can be hurt in the hall |
+| Stand on the pad in the hall | you are back exactly where you were |
 
-Recipe: planks across the top and bottom rows; gold ingot, iron sword, gold ingot across the middle.
+Teleporter Pad recipe: copper, redstone, copper / redstone, iron, redstone / copper, iron, copper.
 
 ### Swords
 
@@ -68,11 +73,18 @@ Type the command, then right-click. Summon something to hit with `/summon minecr
 | Command | Right-click should |
 |---|---|
 | `/swordshop give twig_sword` | hop you into the air. Hitting a mob sends it flying |
+| `/swordshop give slime_slapper` | launch you into a giant leap with no fall damage |
 | `/swordshop give speedy_blade` | give you a speed boost. Kills pay double |
+| `/swordshop give venom_fang` | spit a cloud that poisons mobs |
 | `/swordshop give tnt_sword` | explode where you aim, without breaking blocks |
+| `/swordshop give frost_reaver` | freeze and slow everything around you |
 | `/swordshop give storm_blade` | strike up to 6 nearby mobs with lightning (needs a mob nearby) |
+| `/swordshop give inferno_cleaver` | breathe a cone of fire (it never burns blocks) |
 | `/swordshop give void_katana` | teleport you forward, cutting mobs on the way |
+| `/swordshop give soul_reaper` | drain up to 8 mobs and heal you (needs a mob nearby) |
 | `/swordshop give black_hole_sword` | pull mobs in, then drop a meteor |
+| `/swordshop give tidal_breaker` | send a wave rolling forward |
+| `/swordshop give dragon_fang` | fire a twisting beam of dragon fire |
 | `/swordshop give godslayer` | slam the ground and throw everything nearby |
 | `/swordshop give million_dollar_sword` | fire a beam. **Sneak + right-click** starts a lightning storm |
 
@@ -82,9 +94,9 @@ After each use, the sword's icon shows a cooldown. Press **F5** to see the 3D mo
 
 **Alone:**
 
-1. Type `/deathmatch now`. You are moved to the arena for a 10 second countdown.
+1. Type `/deathmatch now`. You are moved to the colosseum for a 10 second countdown.
 2. When it says FIGHT, the bar shows the arena getting narrower. Walk to the edge to see the border moving in.
-3. Press **B**. The shop should stay closed.
+3. Type `/shop`. It should say the shop is closed.
 4. Type `/deathmatch stop`. You go back to where you were, in your old game mode.
 
 **With at least one friend:**
@@ -100,18 +112,17 @@ After each use, the sword's icon shows a cooldown. Press **F5** to see the 3D mo
 
 | Command | Needs cheats? | What it does |
 |---|---|---|
-| `/shop` | No | opens the shop, same as pressing B |
+| `/shop` | No | takes you to the Sword Hall without a pad |
 | `/sell` | No | sells the items in your hand |
 | `/sell all` | No | sells every sellable item you carry |
 | `/money` | No | shows your balance |
 | `/money set <amount> [player]` | Yes | sets a balance |
 | `/money add <amount> [player]` | Yes | adds money; a negative amount takes it away |
-| `/swordshop open` | Yes | opens the shop |
 | `/swordshop give <sword>` | Yes | gives you a sword for free |
 | `/swordshop reload` | Yes | reloads the config file |
 | `/deathmatch` | No | shows the time left, or how many are still fighting |
 | `/deathmatch start [minutes]` | Yes | starts or restarts the clock. 30 minutes if you give no number |
-| `/deathmatch now` | Yes | goes straight to the arena, even alone |
+| `/deathmatch now` | Yes | goes straight to the colosseum, even alone |
 | `/deathmatch stop` | Yes | ends it and sends everyone home |
 
 ## Swords
@@ -119,18 +130,25 @@ After each use, the sword's icon shows a cooldown. Press **F5** to see the 3D mo
 | Price | Sword | On hit | Right-click |
 |---|---|---|---|
 | $10 | Cardboard Twig Sword | silly knockback | tiny hop |
+| $50 | Slime Slapper | bounces mobs away | giant leap, no fall damage |
 | $100 | Speedy Copper Blade | kills pay double | speed boost |
+| $500 | Venom Fang | poisons | toxic cloud |
 | $1,000 | TNT Sword | launches the target | explosion that never breaks blocks |
+| $5,000 | Frost Reaver | slows | freezes everything nearby |
 | $10,000 | Storm Blade | lightning on critical hits | strikes up to 6 nearby mobs |
+| $25,000 | Inferno Cleaver | burns | cone of fire |
 | $50,000 | Void Katana | extra reach | teleport slash |
+| $75,000 | Soul Reaper | heals you | drains up to 8 mobs |
 | $100,000 | Black Hole Sword | flames | pulls mobs in, then a meteor lands |
+| $200,000 | Tidal Breaker | knocks back | rolling tidal wave |
+| $300,000 | Dragon Fang | sweeps | beam of dragon fire |
 | $500,000 | Godslayer Greatsword | wide sweep; no Wither or Slowness while held | ground slam |
 | $1,000,000 | The $1,000,000 Sword | wide sweep and lightning; same immunity | money beam; sneak for a lightning storm |
 
 ## How the deathmatch works
 
 1. **Shopping:** the clock starts by itself in each world and shows at the top of the screen. It runs only while somebody is playing, and it is saved with the world. After 30 minutes it waits until at least 2 players are online.
-2. **Arena:** everyone alive is moved to a separate arena dimension, healed, and given a 10 second countdown. Nobody can be hurt yet, and the shop is closed.
+2. **Arena:** everyone alive is moved to a floating colosseum in its own dimension, healed, and given a 10 second countdown. Nobody can be hurt yet, and the shop is closed.
 3. **Fight:** the border shrinks from 100 blocks wide to 6 over 5 minutes. Standing outside it hurts. Sword abilities hit other players here. If the fight drags on for another minute, sudden death slowly damages everyone.
 4. **Out:** a player who would die becomes a spectator and keeps all their items. Leaving the game counts as giving up.
 5. **Winner:** the last player standing gets $100,000. Ten seconds later everyone returns to where they were, in their old game mode.
@@ -139,7 +157,7 @@ It then stays off until an operator runs `/deathmatch start`. Every number is un
 
 ## Config
 
-`config/milliondollarswords.json` appears after the first launch. It sets every price, damage value, cooldown and payout, plus the HUD position. Run `/swordshop reload` after editing. Damage, attack speed and reach need a restart, on both the server and the clients.
+`config/milliondollarswords.json` appears after the first launch. It sets every price, damage value, cooldown and payout, plus the HUD position. Run `/swordshop reload` after editing; the labels in the Sword Hall update too. Damage, attack speed and reach need a restart, on both the server and the clients.
 
 - `abilitiesAffectPlayers` is off, so abilities ignore other players outside the deathmatch until you turn it on.
 - Silk Touch ores pay only the default amount, and instantly breakable blocks pay nothing. Otherwise players could place and re-mine them for endless money.
@@ -152,13 +170,14 @@ It then stays off until an operator runs `/deathmatch start`. Every number is un
 | Minecraft says a mod is missing or will not start | Fabric API is missing or for another version. Use the 26.4.1 one |
 | Nothing from the mod appears | Check that you started the **Fabric** version of 26.4.1 and that both jars are in the right `mods` folder |
 | "Unknown or incomplete command" | That command needs cheats. Turn on Allow Commands, or ask an operator |
-| **B** does nothing | Look for **Open Sword Shop** in Options > Controls > Key Binds and check for a clash. `/shop` always works |
+| I lost my Teleporter Pad | Craft another one, or type `/shop` |
+| A stand in the Sword Hall is empty | Wait a second or two. If it stays empty, leave and come back |
 | Friends cannot join | Their jars must match the host's exactly |
 | The game crashes | Look in the `crash-reports` folder and open an issue here with the newest file |
 | The deathmatch clock is in the way | `/deathmatch stop`, or set `autoStart` to false in the config |
 
 ## Tested so far
 
-Every change is built on GitHub and played through automatically in Minecraft 26.4.1. That covers the shop, a purchase, a refused purchase, every right-click ability, and a full deathmatch with one real and one simulated player. Sound, on-screen looks and matches with several real people still need testing by hand.
+Every change is built on GitHub and played through automatically in Minecraft 26.4.1. That covers the teleporter pad, all 15 stands, a purchase, a refused purchase, every right-click ability, and a full deathmatch with one real and one simulated player. Sound, on-screen looks and matches with several real people still need testing by hand.
 
 To build the mod yourself or change the code, see [BUILDING.md](BUILDING.md).
