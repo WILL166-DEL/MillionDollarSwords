@@ -109,10 +109,26 @@ public class SwordShopGameTest implements FabricClientGameTest {
 		context.waitTicks(120); // let the celebration finish
 
 		// The pad in the hall leads home, and must not send the player straight back.
-		world.getServer().runOnServer(server -> player.teleportTo(0.5, 65.25, 18.5));
-		context.waitTicks(100);
+		for (int trip = 1; trip <= 5; trip++) {
+			String where = " on trip " + trip;
+
+			if (trip > 1) {
+				// Step off the pad at home and back on again.
+				world.getServer().runOnServer(server -> player.teleportTo(pad.getX() + 3.5, pad.getY() + 0.5, pad.getZ() + 0.5));
+				context.waitTicks(10);
+				world.getServer().runOnServer(server -> player.teleportTo(pad.getX() + 0.5, pad.getY() + 0.25, pad.getZ() + 0.5));
+				context.waitTicks(60);
+				world.getServer().runOnServer(server -> check(SwordHall.isInside(player),
+						"The pad at home did nothing" + where + "; player at " + player.position() + " in " + player.level().dimension()));
+			}
+
+			world.getServer().runOnServer(server -> player.teleportTo(0.5, 65.25, 18.5));
+			context.waitTicks(120);
+			world.getServer().runOnServer(server -> check(player.level() == server.overworld(),
+					"Not home" + where + "; player at " + player.position() + " in " + player.level().dimension()));
+		}
+
 		world.getServer().runOnServer(server -> {
-			check(player.level() == server.overworld(), "The pad in the hall did not lead home");
 			check(player.blockPosition().equals(pad), "The player came back to the wrong place");
 			check(player.gameMode.getGameModeForPlayer() == GameType.SURVIVAL, "The game mode was not restored after shopping");
 			player.level().setBlock(pad, Blocks.AIR.defaultBlockState(), 3);

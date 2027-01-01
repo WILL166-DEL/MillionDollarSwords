@@ -75,8 +75,8 @@ public final class SwordHall {
 	private static Vec3 arrival = Vec3.ZERO;
 
 	private static final Map<UUID, Integer> CHARGES = new HashMap<>();
-	/** Players who just arrived on a pad and have to step off before it works again. */
-	private static final Set<UUID> MUST_STEP_OFF = new HashSet<>();
+	/** Where players landed on a pad at home. They must walk away from that spot before a pad works for them again. */
+	private static final Map<UUID, Vec3> LANDED_AT = new HashMap<>();
 	private static final Map<UUID, Offer> OFFERS = new HashMap<>();
 
 	private SwordHall() {
@@ -119,7 +119,7 @@ public final class SwordHall {
 		ServerTickEvents.END_SERVER_TICK.register(SwordHall::tick);
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
 			CHARGES.clear();
-			MUST_STEP_OFF.clear();
+			LANDED_AT.clear();
 			OFFERS.clear();
 			refreshDisplays();
 		});
@@ -170,6 +170,7 @@ public final class SwordHall {
 			departEffect(player);
 		}
 
+		LANDED_AT.remove(player.getUUID());
 		player.stopRiding();
 		player.teleportTo(hall, arrival.x, arrival.y, arrival.z, Set.of(), 180.0F, 0.0F, true);
 		player.resetFallDistance();
@@ -192,7 +193,7 @@ public final class SwordHall {
 			point.send(server, player);
 		}
 
-		MUST_STEP_OFF.add(player.getUUID());
+		LANDED_AT.put(player.getUUID(), player.position());
 		arriveEffect(player);
 	}
 
@@ -288,13 +289,20 @@ public final class SwordHall {
 	private static void tickPad(ServerPlayer player, boolean inside) {
 		UUID id = player.getUUID();
 
-		if (!player.isAlive() || player.isSpectator() || !player.level().getBlockState(player.blockPosition()).is(ModBlocks.teleporterPad())) {
-			CHARGES.remove(id);
-			MUST_STEP_OFF.remove(id);
-			return;
+		Vec3 landed = LANDED_AT.get(id);
+
+		if (landed != null) {
+			// Measured by distance, because lag can make a player flicker on and off the pad right after landing.
+			if (Math.hypot(player.getX() - landed.x, player.getZ() - landed.z) < 1.2) {
+				CHARGES.remove(id);
+				return;
+			}
+
+			LANDED_AT.remove(id);
 		}
 
-		if (MUST_STEP_OFF.contains(id)) {
+		if (!player.isAlive() || player.isSpectator() || !player.level().getBlockState(player.blockPosition()).is(ModBlocks.teleporterPad())) {
+			CHARGES.remove(id);
 			return;
 		}
 
