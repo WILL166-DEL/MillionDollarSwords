@@ -109,6 +109,12 @@ class Build:
 
     def save(self, name, extra=None):
         OUT.mkdir(parents=True, exist_ok=True)
+        # The game turns covered grass to dirt, so the design does it first.
+        plants = ("grass", "allium", "orchid", "daisy", "cornflower", "tulip", "air")
+        for (x, y, z), b in list(self.blocks.items()):
+            above = self.blocks.get((x, y + 1, z))
+            if b == "grass_block" and above and not above.split("[")[0].endswith(plants):
+                self.blocks[x, y, z] = "dirt"
         palette = sorted({b if ":" in b else "minecraft:" + b for b in self.blocks.values()})
         index = {b: i for i, b in enumerate(palette)}
         data = struct.pack(">H", len(palette))
