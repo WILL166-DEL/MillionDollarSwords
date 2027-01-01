@@ -1,0 +1,133 @@
+{
+ "arrival": [
+  0.5,
+  65,
+  14.5
+ ],
+ "pads": [
+  [
+   0,
+   65,
+   18
+  ]
+ ],
+ "stands": [
+  {
+   "sword": "twig_sword",
+   "x": -7,
+   "y": 66,
+   "z": 16,
+   "scale": 1.15
+  },
+  {
+   "sword": "slime_slapper",
+   "x": -13,
+   "y": 66,
+   "z": 12,
+   "scale": 1.15
+  },
+  {
+   "sword": "speedy_blade",
+   "x": -17,
+   "y": 66,
+   "z": 5,
+   "scale": 1.15
+  },
+  {
+   "sword": "venom_fang",
+   "x": -17,
+   "y": 66,
+   "z": -2,
+   "scale": 1.15
+  },
+  {
+   "sword": "tnt_sword",
+   "x": -15,
+   "y": 66,
+   "z": -9,
+   "scale": 1.15
+  },
+  {
+   "sword": "frost_reaver",
+   "x": -10,
+   "y": 66,
+   "z": -14,
+   "scale": 1.15
+  },
+  {
+   "sword": "storm_blade",
+   "x": -4,
+   "y": 66,
+   "z": -17,
+   "scale": 1.15
+  },
+  {
+   "sword": "inferno_cleaver",
+   "x": 4,
+   "y": 66,
+   "z": -17,
+   "scale": 1.15
+  },
+  {
+   "sword": "void_katana",
+   "x": 10,
+   "y": 66,
+   "z": -14,
+   "scale": 1.15
+  },
+  {
+   "sword": "soul_reaper",
+   "x": 15,
+   "y": 66,
+   "z": -9,
+   "scale": 1.15
+  },
+  {
+   "sword": "black_hole_sword",
+   "x": 17,
+   "y": 66,
+   "z": -2,
+   "scale": 1.15
+  },
+  {
+   "sword": "tidal_breaker",
+   "x": 17,
+   "y": 66,
+   "z": 5,
+   "scale": 1.15
+  },
+  {
+   "sword": "dragon_fang",
+   "x": 13,
+   "y": 66,
+   "z": 12,
+   "scale": 1.15
+  },
+  {
+   "sword": "godslayer",
+   "x": 7,
+   "y": 66,
+   "z": 16,
+   "scale": 1.15
+  },
+  {
+   "sword": "million_dollar_sword",
+   "x": 0,
+   "y": 68,
+   "z": 0,
+   "scale": 1.9
+  }
+ ],
+ "counters": [
+  [
+   -5,
+   65,
+   15
+  ],
+  [
+   5,
+   65,
+   15
+  ]
+ ]
+}

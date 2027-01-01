@@ -1,6 +1,6 @@
 {
-  "parent": "minecraft:item/handheld",
-  "textures": {
-    "layer0": "milliondollarswords:item/black_hole_sword"
-  }
+ "parent": "minecraft:item/handheld",
+ "textures": {
+  "layer0": "milliondollarswords:item/black_hole_sword"
+ }
 }

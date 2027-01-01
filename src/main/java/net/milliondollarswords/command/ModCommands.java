@@ -28,10 +28,11 @@ import net.milliondollarswords.item.ModItems;
 import net.milliondollarswords.item.MoneySwordItem;
 import net.milliondollarswords.item.SwordTier;
 import net.milliondollarswords.shop.ShopService;
+import net.milliondollarswords.world.SwordHall;
 
 /**
  * Everyone: /shop, /sell, /sell all, /money, /deathmatch.
- * Operators (or singleplayer with cheats): /money add|set, /swordshop open|give|reload, /deathmatch start|now|stop.
+ * Operators (or singleplayer with cheats): /money add|set, /swordshop give|reload, /deathmatch start|now|stop.
  */
 public final class ModCommands {
 	private ModCommands() {
@@ -92,7 +93,6 @@ public final class ModCommands {
 
 		dispatcher.register(Commands.literal("swordshop")
 				.requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
-				.then(Commands.literal("open").executes(ModCommands::openShop))
 				.then(give)
 				.then(Commands.literal("reload").executes(context -> {
 					if (!ModConfig.load()) {
@@ -100,6 +100,7 @@ public final class ModCommands {
 						return 0;
 					}
 
+					SwordHall.refreshDisplays();
 					context.getSource().sendSuccess(() -> Component.translatable("command.milliondollarswords.reloaded"), true);
 					return 1;
 				})));
@@ -145,7 +146,7 @@ public final class ModCommands {
 	}
 
 	private static int openShop(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
-		ShopService.open(context.getSource().getPlayerOrException());
+		SwordHall.enter(context.getSource().getPlayerOrException());
 		return 1;
 	}
 

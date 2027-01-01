@@ -11,7 +11,7 @@ import net.minecraft.world.phys.BlockHitResult;
 
 import net.milliondollarswords.shop.ShopService;
 
-/** Right-click to open the Sword Shop. */
+/** The sell counter: right-click to sell everything sellable. It keeps its old id so placed ones survive the update. */
 public class SwordShopBlock extends Block {
 	public SwordShopBlock(Properties properties) {
 		super(properties);
@@ -20,7 +20,7 @@ public class SwordShopBlock extends Block {
 	@Override
 	protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
 		if (player instanceof ServerPlayer serverPlayer) {
-			ShopService.open(serverPlayer);
+			ShopService.sellAll(serverPlayer);
 		}
 
 		return InteractionResult.SUCCESS;

@@ -2,11 +2,18 @@
   "replace": false,
   "values": [
     "milliondollarswords:twig_sword",
+    "milliondollarswords:slime_slapper",
     "milliondollarswords:speedy_blade",
+    "milliondollarswords:venom_fang",
     "milliondollarswords:tnt_sword",
+    "milliondollarswords:frost_reaver",
     "milliondollarswords:storm_blade",
+    "milliondollarswords:inferno_cleaver",
     "milliondollarswords:void_katana",
+    "milliondollarswords:soul_reaper",
     "milliondollarswords:black_hole_sword",
+    "milliondollarswords:tidal_breaker",
+    "milliondollarswords:dragon_fang",
     "milliondollarswords:godslayer",
     "milliondollarswords:million_dollar_sword"
   ]

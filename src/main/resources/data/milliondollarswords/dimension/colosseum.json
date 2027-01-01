@@ -1,5 +1,5 @@
 {
-  "type": "minecraft:overworld",
+  "type": "minecraft:the_end",
   "generator": {
     "type": "minecraft:flat",
     "settings": {
@@ -7,9 +7,7 @@
       "features": false,
       "lakes": false,
       "layers": [
-        { "block": "minecraft:bedrock", "height": 1 },
-        { "block": "minecraft:stone", "height": 127 },
-        { "block": "minecraft:black_concrete", "height": 1 }
+        { "block": "minecraft:air", "height": 1 }
       ],
       "structure_overrides": []
     }

@@ -1,0 +1,22 @@
+{
+ "model": {
+  "type": "minecraft:select",
+  "property": "minecraft:display_context",
+  "cases": [
+   {
+    "when": [
+     "gui",
+     "on_shelf"
+    ],
+    "model": {
+     "type": "minecraft:model",
+     "model": "milliondollarswords:item/dragon_fang"
+    }
+   }
+  ],
+  "fallback": {
+   "type": "minecraft:model",
+   "model": "milliondollarswords:item/dragon_fang_in_hand"
+  }
+ }
+}

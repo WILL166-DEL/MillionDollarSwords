@@ -4,12 +4,12 @@ import java.util.Set;
 import java.util.UUID;
 
 import com.mojang.authlib.GameProfile;
-import com.mojang.blaze3d.platform.InputConstants;
 
 import io.netty.channel.embedded.EmbeddedChannel;
 
 import org.spongepowered.asm.mixin.MixinEnvironment;
 
+import net.minecraft.core.BlockPos;
 import net.minecraft.network.Connection;
 import net.minecraft.network.protocol.PacketFlow;
 import net.minecraft.server.MinecraftServer;
@@ -17,19 +17,20 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.CommonListenerCookie;
 import net.minecraft.world.entity.animal.cow.Cow;
 import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
-import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 
-import net.milliondollarswords.client.SwordShopScreen;
+import net.milliondollarswords.block.ModBlocks;
 import net.milliondollarswords.deathmatch.Deathmatch;
 import net.milliondollarswords.economy.Economy;
 import net.milliondollarswords.item.SwordAbilities;
 import net.milliondollarswords.item.SwordTier;
-import net.milliondollarswords.network.BuySwordPayload;
+import net.milliondollarswords.world.Builds;
+import net.milliondollarswords.world.SwordHall;
 
 /** Starts the real game, buys swords, uses every ability and saves screenshots. Never included in the mod jar. */
 @SuppressWarnings("UnstableApiUsage")
@@ -57,30 +58,78 @@ public class SwordShopGameTest implements FabricClientGameTest {
 	}
 
 	private static void buySwords(ClientGameTestContext context, TestSingleplayerContext world) {
+		ServerPlayer player = world.getServer().computeOnServer(server -> world.getConnection().getServerPlayer());
+		world.getServer().runOnServer(server -> {
+			check(player.getInventory().countItem(ModBlocks.teleporterPadStack().getItem()) == 1, "New players should start with one teleporter pad");
+		});
+		context.takeScreenshot("start_teleporter");
+
+		// Travel by standing on a pad, exactly as a player would.
+		BlockPos pad = world.getServer().computeOnServer(server -> {
+			BlockPos feet = player.blockPosition();
+			player.level().setBlock(feet, ModBlocks.teleporterPad().defaultBlockState(), 3);
+			player.teleportTo(feet.getX() + 0.5, feet.getY() + 0.25, feet.getZ() + 0.5);
+			return feet;
+		});
+		context.waitTicks(15);
+		context.takeScreenshot("teleporter_charging");
+		context.waitTicks(60);
+		world.getServer().runOnServer(server -> {
+			check(SwordHall.isInside(player), "The teleporter pad did not lead to the sword hall");
+			check(player.gameMode.getGameModeForPlayer() == GameType.ADVENTURE, "Visitors should be in adventure mode");
+		});
+		world.getConnection().waitForChunksRender();
+		context.waitTicks(40);
+		check(world.getServer().computeOnServer(server -> SwordHall.completeStands()) == SwordTier.values().length,
+				"Some stands have no spinning sword or label");
+		context.takeScreenshot("hall_arrival");
+		view(context, world, player, -12.5, 65.0, 0.5, 90.0F, -5.0F, "hall_stands");
+		view(context, world, player, 9.5, 65.0, 9.5, 135.0F, -20.0F, "hall_dome");
+		world.getServer().runOnServer(server -> player.teleportTo(0.5, 65.0, 9.5));
+
 		world.getServer().runCommand("money set 1000010 @a");
 		expectBalance(context, world, 1_000_010, "after /money set");
-
-		context.getInput().pressKey(InputConstants.KEY_B);
-		context.waitForScreen(SwordShopScreen.class);
-		context.waitTicks(5);
-		context.takeScreenshot("sword_shop");
-
-		// The first Buy button belongs to the $10 sword.
-		context.clickScreenButton("screen.milliondollarswords.buy");
+		clickStand(context, world, player, SwordTier.TWIG);
+		expectBalance(context, world, 1_000_010, "after only one click");
+		clickStand(context, world, player, SwordTier.TWIG);
 		expectBalance(context, world, 1_000_000, "after buying the $10 sword");
 
-		context.runOnClient(client -> ClientPlayNetworking.send(new BuySwordPayload(SwordTier.MILLION.id(), 1_000_000)));
+		clickStand(context, world, player, SwordTier.MILLION);
+		clickStand(context, world, player, SwordTier.MILLION);
 		expectBalance(context, world, 0, "after buying the $1,000,000 sword");
-		context.setScreen(() -> null);
-		context.waitTicks(20);
+		context.waitTicks(15);
 		context.takeScreenshot("million_dollar_purchase");
 
-		// A player with no money must not get a sword, even if their game sends the request anyway.
+		// A player with no money must not get a sword.
 		int before = countItems(world);
-		context.runOnClient(client -> ClientPlayNetworking.send(new BuySwordPayload(SwordTier.MILLION.id(), 1_000_000)));
+		clickStand(context, world, player, SwordTier.MILLION);
+		clickStand(context, world, player, SwordTier.MILLION);
 		expectBalance(context, world, 0, "after a purchase that should be refused");
 		check(countItems(world) == before, "The shop handed out a sword without payment");
 		context.waitTicks(120); // let the celebration finish
+
+		// The pad in the hall leads home, and must not send the player straight back.
+		world.getServer().runOnServer(server -> player.teleportTo(0.5, 65.25, 18.5));
+		context.waitTicks(100);
+		world.getServer().runOnServer(server -> {
+			check(player.level() == server.overworld(), "The pad in the hall did not lead home");
+			check(player.blockPosition().equals(pad), "The player came back to the wrong place");
+			check(player.gameMode.getGameModeForPlayer() == GameType.SURVIVAL, "The game mode was not restored after shopping");
+			player.level().setBlock(pad, Blocks.AIR.defaultBlockState(), 3);
+		});
+		System.out.println("[hall test] passed");
+	}
+
+	private static void view(ClientGameTestContext context, TestSingleplayerContext world, ServerPlayer player, double x, double y, double z,
+			float yaw, float pitch, String name) {
+		world.getServer().runOnServer(server -> player.teleportTo(player.level(), x, y, z, Set.of(), yaw, pitch, true));
+		context.waitTicks(15);
+		context.takeScreenshot(name);
+	}
+
+	private static void clickStand(ClientGameTestContext context, TestSingleplayerContext world, ServerPlayer player, SwordTier tier) {
+		world.getServer().runOnServer(server -> SwordHall.click(player, SwordHall.standOf(tier).above(2)));
+		context.waitTicks(12);
 	}
 
 	/** A second, simulated player joins, the two fight, and the real player loses. */
@@ -92,14 +141,15 @@ public class SwordShopGameTest implements FabricClientGameTest {
 		double homeBorder = world.getServer().computeOnServer(server -> server.overworld().getWorldBorder().getSize());
 		ServerPlayer rival = world.getServer().computeOnServer(SwordShopGameTest::addRival);
 
-		// The clock must move everyone by itself when shopping time runs out.
+		// The clock must move everyone by itself when shopping time runs out, even from inside the sword hall.
+		world.getServer().runOnServer(server -> SwordHall.enter(player));
 		world.getServer().runCommand("deathmatch start 1");
 		context.waitTicks(600);
 		context.takeScreenshot("deathmatch_shopping_timer");
 		check(Deathmatch.phase() == Deathmatch.Phase.SHOPPING, "Shopping time ended too early");
 		context.waitTicks(640);
 		check(Deathmatch.phase() == Deathmatch.Phase.COUNTDOWN, "The clock ran out but nobody was moved");
-		world.getServer().runOnServer(server -> check(player.level().dimension() == Deathmatch.ARENA, "The clock did not move the player"));
+		world.getServer().runOnServer(server -> check(player.level().dimension() == Builds.COLOSSEUM, "The clock did not move the player"));
 		world.getServer().runCommand("deathmatch stop");
 		context.waitTicks(40);
 		world.getServer().runOnServer(server -> check(player.level() == server.overworld() && player.position().distanceTo(home) < 3.0,
@@ -110,16 +160,20 @@ public class SwordShopGameTest implements FabricClientGameTest {
 		context.waitTicks(80);
 		world.getConnection().waitForChunksRender();
 		context.takeScreenshot("deathmatch_countdown");
+		context.getInput().lookAt(180.0F, -25.0F);
+		context.waitTicks(3);
+		context.takeScreenshot("colosseum");
 		world.getServer().runOnServer(server -> {
-			check(player.level().dimension() == Deathmatch.ARENA, "The player was not taken to the arena");
-			check(rival.level().dimension() == Deathmatch.ARENA, "The second player was not taken to the arena");
+			check(player.level().dimension() == Builds.COLOSSEUM, "The player was not taken to the arena");
+			check(rival.level().dimension() == Builds.COLOSSEUM, "The second player was not taken to the arena");
 			check(player.gameMode.getGameModeForPlayer() == GameType.ADVENTURE, "Fighters should be in adventure mode");
 			player.hurtServer(player.level(), player.level().damageSources().magic(), 5.0F);
 			check(player.getHealth() == player.getMaxHealth(), "Players can be hurt before the fight starts");
 		});
 
-		context.runOnClient(client -> ClientPlayNetworking.send(new BuySwordPayload(SwordTier.MILLION.id(), 1_000_000)));
-		expectBalance(context, world, 1_000_000, "after trying to shop in the arena");
+		world.getServer().runCommand("execute as @p run shop");
+		context.waitTicks(5);
+		world.getServer().runOnServer(server -> check(player.level().dimension() == Builds.COLOSSEUM, "A fighter escaped to the shop"));
 		context.waitTicks(200);
 		double early = world.getServer().computeOnServer(server -> player.level().getWorldBorder().getSize());
 		context.waitTicks(100);

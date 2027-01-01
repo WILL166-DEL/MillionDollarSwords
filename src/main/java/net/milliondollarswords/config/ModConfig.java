@@ -68,7 +68,7 @@ public class ModConfig {
 		/** The clock waits at zero until this many players are online. */
 		public int minimumPlayers = 2;
 		public int countdownSeconds = 10;
-		/** Border width in blocks at the start and end of the fight. */
+		/** Border width in blocks at the start and end of the fight. The colosseum floor is 94 blocks wide, so 100 is the maximum. */
 		public int arenaSize = 100;
 		public int finalSize = 6;
 		public int shrinkMinutes = 5;
@@ -143,7 +143,7 @@ public class ModConfig {
 		this.deathmatch.shoppingMinutes = Math.clamp(this.deathmatch.shoppingMinutes, 1, 600);
 		this.deathmatch.minimumPlayers = Math.clamp(this.deathmatch.minimumPlayers, 1, 100);
 		this.deathmatch.countdownSeconds = Math.clamp(this.deathmatch.countdownSeconds, 3, 60);
-		this.deathmatch.arenaSize = Math.clamp(this.deathmatch.arenaSize, 30, 200);
+		this.deathmatch.arenaSize = Math.clamp(this.deathmatch.arenaSize, 30, 100);
 		this.deathmatch.finalSize = Math.clamp(this.deathmatch.finalSize, 2, this.deathmatch.arenaSize);
 		this.deathmatch.shrinkMinutes = Math.clamp(this.deathmatch.shrinkMinutes, 1, 60);
 		this.deathmatch.winnerPrize = Math.max(0, this.deathmatch.winnerPrize);

@@ -11,11 +11,9 @@ import com.mojang.serialization.Codec;
 import org.jspecify.annotations.Nullable;
 
 import net.minecraft.ChatFormatting;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundSetSubtitleTextPacket;
 import net.minecraft.network.protocol.game.ClientboundSetTitleTextPacket;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerBossEvent;
 import net.minecraft.server.level.ServerLevel;
@@ -24,7 +22,6 @@ import net.minecraft.world.BossEvent;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.GameType;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.level.border.WorldBorder;
 import net.minecraft.world.phys.Vec3;
 
@@ -39,15 +36,16 @@ import net.milliondollarswords.config.ModConfig;
 import net.milliondollarswords.economy.Economy;
 import net.milliondollarswords.economy.Money;
 import net.milliondollarswords.item.Fx;
+import net.milliondollarswords.world.Builds;
+import net.milliondollarswords.world.ReturnPoint;
+import net.milliondollarswords.world.SwordHall;
 
 /**
- * Shopping time, then everyone is moved to the arena dimension to fight inside a shrinking border.
+ * Shopping time, then everyone is moved to the colosseum to fight inside a shrinking border.
  * The last player standing wins the prize, then everyone goes back to where they were.
  */
 public final class Deathmatch {
 	public enum Phase { OFF, SHOPPING, COUNTDOWN, FIGHT, CELEBRATION }
-
-	public static final ResourceKey<Level> ARENA = ResourceKey.create(Registries.DIMENSION, MillionDollarSwords.id("arena"));
 
 	private static final int CELEBRATION_TICKS = 200;
 	private static final int SUDDEN_DEATH_DELAY = 1_200;
@@ -178,7 +176,7 @@ public final class Deathmatch {
 	/** Players are sent home by the sweep in {@link #tick}. */
 	private static void cancel(MinecraftServer server) {
 		reset();
-		ServerLevel arena = server.getLevel(ARENA);
+		ServerLevel arena = server.getLevel(Builds.COLOSSEUM);
 
 		if (arena != null) {
 			arena.getWorldBorder().setSize(ModConfig.get().deathmatch.arenaSize);
@@ -244,7 +242,7 @@ public final class Deathmatch {
 	}
 
 	private static boolean enterArena(MinecraftServer server) {
-		ServerLevel arena = server.getLevel(ARENA);
+		ServerLevel arena = server.getLevel(Builds.COLOSSEUM);
 
 		if (arena == null) {
 			MillionDollarSwords.LOGGER.error("The arena dimension is missing, so the deathmatch cannot start");
@@ -254,7 +252,7 @@ public final class Deathmatch {
 		}
 
 		ModConfig.DeathmatchSettings settings = ModConfig.get().deathmatch;
-		ArenaBuilder.build(arena, settings.arenaSize);
+		Builds.finish(arena);
 		WorldBorder border = arena.getWorldBorder();
 		border.setCenter(0.5, 0.5);
 		border.setSize(settings.arenaSize);
@@ -281,7 +279,7 @@ public final class Deathmatch {
 	}
 
 	private static void tickCountdown(MinecraftServer server) {
-		ServerLevel arena = server.getLevel(ARENA);
+		ServerLevel arena = server.getLevel(Builds.COLOSSEUM);
 		clock--;
 
 		if (clock % 20 != 0) {
@@ -316,7 +314,7 @@ public final class Deathmatch {
 	}
 
 	private static void tickFight(MinecraftServer server) {
-		ServerLevel arena = server.getLevel(ARENA);
+		ServerLevel arena = server.getLevel(Builds.COLOSSEUM);
 		clock++;
 
 		// Leaving the game or the arena counts as giving up.
@@ -358,7 +356,7 @@ public final class Deathmatch {
 
 	private static void tickCelebration(MinecraftServer server) {
 		clock--;
-		ServerLevel arena = server.getLevel(ARENA);
+		ServerLevel arena = server.getLevel(Builds.COLOSSEUM);
 
 		if (clock % 12 == 0) {
 			for (UUID id : FIGHTERS) {
@@ -395,21 +393,28 @@ public final class Deathmatch {
 
 	private static void bringIn(ServerPlayer player, ServerLevel arena, int index, int total) {
 		if (!player.hasAttached(RETURN_POINT)) {
-			player.setAttached(RETURN_POINT, new ReturnPoint(player.level().dimension().identifier(), player.getX(), player.getY(), player.getZ(),
-					player.getYRot(), player.getXRot(), player.gameMode.getGameModeForPlayer().getId()));
+			ReturnPoint beforeShopping = SwordHall.handOver(player);
+			player.setAttached(RETURN_POINT, beforeShopping == null ? ReturnPoint.of(player) : beforeShopping);
 		}
 
 		PARTICIPANTS.add(player.getUUID());
 		FIGHTERS.add(player.getUUID());
 
 		double angle = Math.PI * 2.0 * index / Math.max(1, total);
-		double radius = ArenaBuilder.spawnRadius(ModConfig.get().deathmatch.arenaSize);
+		double radius = ModConfig.get().deathmatch.arenaSize * 0.4;
 		double x = 0.5 + Math.cos(angle) * radius;
 		double z = 0.5 + Math.sin(angle) * radius;
 		float yaw = (float) Math.toDegrees(Math.atan2(x - 0.5, 0.5 - z)); // face the middle
 
+		double y = Builds.GROUND;
+
+		// Smaller arenas can start on top of a ruin.
+		while (y < Builds.GROUND + 12 && !arena.noCollision(player, player.getBoundingBox().move(new Vec3(x, y, z).subtract(player.position())))) {
+			y++;
+		}
+
 		player.stopRiding();
-		player.teleportTo(arena, x, ArenaBuilder.FLOOR + 1.0, z, Set.of(), yaw, 0.0F, true);
+		player.teleportTo(arena, x, y, z, Set.of(), yaw, 0.0F, true);
 		player.setGameMode(GameType.ADVENTURE);
 		refresh(player);
 	}
@@ -456,15 +461,7 @@ public final class Deathmatch {
 			return;
 		}
 
-		ServerLevel level = server.getLevel(ResourceKey.create(Registries.DIMENSION, point.dimension()));
-
-		if (level == null) {
-			level = server.overworld();
-		}
-
-		player.stopRiding();
-		player.teleportTo(level, point.x(), point.y(), point.z(), Set.of(), point.yaw(), point.pitch(), true);
-		player.setGameMode(GameType.byId(point.gameMode()));
+		point.send(server, player);
 		refresh(player);
 	}
 

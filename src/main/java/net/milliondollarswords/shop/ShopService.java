@@ -1,8 +1,5 @@
 package net.milliondollarswords.shop;
 
-import java.util.ArrayList;
-import java.util.List;
-
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
@@ -11,8 +8,6 @@ import net.minecraft.network.protocol.game.ClientboundSetTitleTextPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Prediction;
-
-import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 
 import net.milliondollarswords.config.ModConfig;
 import net.milliondollarswords.deathmatch.Deathmatch;
@@ -24,56 +19,25 @@ import net.milliondollarswords.item.Fx;
 import net.milliondollarswords.item.ModItems;
 import net.milliondollarswords.item.MoneySwordItem;
 import net.milliondollarswords.item.SwordTier;
-import net.milliondollarswords.network.OpenShopPayload;
 
 /** The only place that takes money and hands out swords. Always runs on the server. */
 public final class ShopService {
 	private ShopService() {
 	}
 
-	public static void open(ServerPlayer player) {
-		if (!player.isAlive() || player.isSpectator() || !ServerPlayNetworking.canSend(player, OpenShopPayload.TYPE)) {
-			return;
-		}
-
-		if (isClosed(player)) {
-			return;
-		}
-
-		List<OpenShopPayload.Entry> entries = new ArrayList<>();
-
-		for (SwordTier tier : SwordTier.values()) {
-			entries.add(new OpenShopPayload.Entry(tier.id(), ModConfig.sword(tier).price));
-		}
-
-		ServerPlayNetworking.send(player, new OpenShopPayload(entries));
-	}
-
-	/** Client input is never trusted: the sword, the price and the balance are all checked here. */
-	public static void buy(ServerPlayer player, String swordId, long shownPrice) {
-		SwordTier tier = SwordTier.byId(swordId);
-
-		if (tier == null || !player.isAlive() || player.isSpectator()) {
-			return;
-		}
-
-		if (isClosed(player)) {
-			return;
+	/** Checks the balance, takes the money and hands over the sword. @return true if the sword was bought */
+	public static boolean buy(ServerPlayer player, SwordTier tier) {
+		if (!player.isAlive() || player.isSpectator() || isClosed(player)) {
+			return false;
 		}
 
 		long price = ModConfig.sword(tier).price;
-
-		if (price != shownPrice) {
-			player.sendOverlayMessage(Component.translatable("message.milliondollarswords.price_changed").withStyle(ChatFormatting.YELLOW));
-			open(player);
-			return;
-		}
 
 		if (!Economy.spend(player, price)) {
 			player.sendOverlayMessage(Component.translatable("message.milliondollarswords.too_expensive", Money.format(price - Economy.get(player)))
 					.withStyle(ChatFormatting.RED));
 			Fx.sound(player.level(), player.position(), "entity.villager.no", 1.0F, 1.0F);
-			return;
+			return false;
 		}
 
 		// Drops at the player's feet when the inventory is full.
@@ -85,6 +49,8 @@ public final class ShopService {
 		if (tier == SwordTier.MILLION && ModConfig.get().announceMillionDollarPurchase) {
 			celebrate(player);
 		}
+
+		return true;
 	}
 
 	/** Shopping time is over once a player has been taken to the arena. */

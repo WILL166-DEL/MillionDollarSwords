@@ -88,10 +88,10 @@ public final class ModItems {
 
 	private static Rarity rarity(SwordTier tier) {
 		return switch (tier) {
-			case TWIG, SPEEDY -> Rarity.COMMON;
-			case TNT, STORM -> Rarity.UNCOMMON;
-			case VOID, METEOR -> Rarity.RARE;
-			case GODSLAYER, MILLION -> Rarity.EPIC;
+			case TWIG, SLIME, SPEEDY, VENOM -> Rarity.COMMON;
+			case TNT, FROST, STORM, INFERNO -> Rarity.UNCOMMON;
+			case VOID, SOUL, METEOR, TIDAL -> Rarity.RARE;
+			case DRAGON, GODSLAYER, MILLION -> Rarity.EPIC;
 		};
 	}
 }

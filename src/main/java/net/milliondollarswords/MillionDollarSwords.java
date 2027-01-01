@@ -15,7 +15,8 @@ import net.milliondollarswords.economy.Economy;
 import net.milliondollarswords.economy.EarningEvents;
 import net.milliondollarswords.item.AbilityScheduler;
 import net.milliondollarswords.item.ModItems;
-import net.milliondollarswords.network.ModNetworking;
+import net.milliondollarswords.world.Builds;
+import net.milliondollarswords.world.SwordHall;
 
 public class MillionDollarSwords implements ModInitializer {
 	public static final String MOD_ID = "milliondollarswords";
@@ -32,7 +33,8 @@ public class MillionDollarSwords implements ModInitializer {
 		Economy.initialize();
 		ModItems.initialize();
 		ModBlocks.initialize();
-		ModNetworking.initialize();
+		Builds.initialize();
+		SwordHall.initialize();
 		EarningEvents.initialize();
 		AbilityScheduler.initialize();
 		Deathmatch.initialize();

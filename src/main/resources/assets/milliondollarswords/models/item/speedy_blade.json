@@ -1,6 +1,6 @@
 {
-  "parent": "minecraft:item/handheld",
-  "textures": {
-    "layer0": "milliondollarswords:item/speedy_blade"
-  }
+ "parent": "minecraft:item/handheld",
+ "textures": {
+  "layer0": "milliondollarswords:item/speedy_blade"
+ }
 }
