@@ -12,6 +12,7 @@ import net.minecraft.commands.arguments.blocks.BlockStateParser;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 
@@ -24,6 +25,8 @@ import net.milliondollarswords.MillionDollarSwords;
 public final class Blueprint {
 	/** Raise this when a build changes, so worlds that already have the old one get the new one. */
 	private static final int VERSION = 1;
+	/** Skipping onPlace keeps pumpkin heads from summoning golems and fire from starting to spread. */
+	private static final int FLAGS = Block.UPDATE_CLIENTS | Block.UPDATE_SKIP_ON_PLACE;
 	private static final AttachmentType<Integer> BUILT_VERSION = AttachmentRegistry.create(
 			MillionDollarSwords.id("built_version"), builder -> builder.persistent(Codec.INT));
 
@@ -75,7 +78,7 @@ public final class Blueprint {
 
 		for (; this.next < end; this.next += 4) {
 			BlockPos pos = origin.offset(this.data[this.next], this.data[this.next + 1], this.data[this.next + 2]);
-			level.setBlock(pos, this.palette[this.data[this.next + 3]], 2);
+			level.setBlock(pos, this.palette[this.data[this.next + 3]], FLAGS);
 		}
 
 		return this.next >= this.data.length;
