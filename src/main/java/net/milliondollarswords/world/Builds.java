@@ -17,8 +17,8 @@ import net.milliondollarswords.MillionDollarSwords;
 
 /** The two floating builds, each in a dimension of its own. They are built once per world, in the background. */
 public final class Builds {
-	public static final ResourceKey<Level> HALL = ResourceKey.create(Registries.DIMENSION, MillionDollarSwords.id("hall"));
-	public static final ResourceKey<Level> COLOSSEUM = ResourceKey.create(Registries.DIMENSION, MillionDollarSwords.id("colosseum"));
+	public static final ResourceKey<Level> HALL = ResourceKey.create(Registries.DIMENSION, MillionDollarSwords.id("sword_hall"));
+	public static final ResourceKey<Level> COLOSSEUM = ResourceKey.create(Registries.DIMENSION, MillionDollarSwords.id("grand_colosseum"));
 	/** The y level players stand on in both builds. */
 	public static final int GROUND = 65;
 
@@ -56,6 +56,11 @@ public final class Builds {
 	/** Places whatever is left right now, for players who arrive before the background work is done. */
 	public static void finish(ServerLevel level) {
 		JOBS.removeIf(job -> job.level == level && job.run(Integer.MAX_VALUE));
+	}
+
+	/** For the automatic test: how many blocks are not what the design says. */
+	public static int damagedBlocks(ServerLevel level) {
+		return Blueprint.load(level.dimension() == HALL ? "hall" : "colosseum").differences(level, BlockPos.ZERO);
 	}
 
 	private record Job(ServerLevel level, Blueprint blueprint) {

@@ -1,5 +1,6 @@
 package net.milliondollarswords.test;
 
+import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 
@@ -13,11 +14,16 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.network.Connection;
 import net.minecraft.network.protocol.PacketFlow;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.CommonListenerCookie;
 import net.minecraft.world.entity.animal.cow.Cow;
+import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
 import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
@@ -227,6 +233,17 @@ public class SwordShopGameTest implements FabricClientGameTest {
 			server.getPlayerList().remove(rival);
 		});
 		System.out.println("[deathmatch test] passed");
+
+		// After every fight, ability and visit, both builds must still be exactly as designed.
+		world.getServer().runOnServer(server -> {
+			for (ResourceKey<Level> dimension : List.of(Builds.HALL, Builds.COLOSSEUM)) {
+				ServerLevel level = server.getLevel(dimension);
+				int damaged = Builds.damagedBlocks(level);
+				System.out.println("[hall test] " + dimension.identifier() + " has " + damaged + " damaged blocks");
+				check(damaged == 0, dimension.identifier() + " has " + damaged + " damaged blocks");
+				check(level.getEntitiesOfClass(EnderDragon.class, new AABB(new Vec3(-200.0, 0.0, -200.0), new Vec3(200.0, 255.0, 200.0))).isEmpty(), "There is a dragon in " + dimension.identifier());
+			}
+		});
 	}
 
 	private static ServerPlayer addRival(MinecraftServer server) {

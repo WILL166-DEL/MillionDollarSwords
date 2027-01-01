@@ -84,6 +84,20 @@ public final class Blueprint {
 		return this.next >= this.data.length;
 	}
 
+	int differences(ServerLevel level, BlockPos origin) {
+		int count = 0;
+
+		for (int i = 0; i < this.data.length; i += 4) {
+			BlockPos pos = origin.offset(this.data[i], this.data[i + 1], this.data[i + 2]);
+
+			if (!level.getBlockState(pos).is(this.palette[this.data[i + 3]].getBlock())) {
+				count++;
+			}
+		}
+
+		return count;
+	}
+
 	static boolean isBuilt(ServerLevel level) {
 		return level.getAttachedOrElse(BUILT_VERSION, 0) >= VERSION;
 	}
