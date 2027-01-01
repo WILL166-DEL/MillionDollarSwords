@@ -92,6 +92,10 @@ public final class Blueprint {
 
 			if (!level.getBlockState(pos).is(this.palette[this.data[i + 3]].getBlock())) {
 				count++;
+
+				if (count <= 12) {
+					MillionDollarSwords.LOGGER.warn("{} should be {} but is {}", pos, this.palette[this.data[i + 3]], level.getBlockState(pos));
+				}
 			}
 		}
 

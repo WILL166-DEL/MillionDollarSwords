@@ -341,7 +341,8 @@ public final class SwordHall {
 
 	/** Spawns missing swords and labels and removes leftovers from an earlier session. */
 	private static void maintain(MinecraftServer server, ServerLevel hall, Stand stand) {
-		if (!hall.isLoaded(stand.pos)) {
+		// Saved entities load a little after their chunk; adding ours earlier would create doubles.
+		if (!hall.isPositionEntityTicking(stand.pos)) {
 			return;
 		}
 
